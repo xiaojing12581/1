@@ -73,22 +73,10 @@ class LazySAM:
         image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
         boxes = self.dino_predict(image, text)
         H, W, _ = image.shape
-    
-        # 若未检测到目标，返回空mask而非默认框（避免无意义mask）
         if len(boxes) < 1:
-        # 返回空的mask张量（形状：[0, H, W]）
-            return torch.zeros((0, H, W), dtype=torch.bool)
-    
+            boxes = torch.ones((1, 4)) * torch.Tensor([W, H, W, H])
         masks = self.seg_any_predict(image, boxes)
-        masks = masks.squeeze(1)  # 形状：[N, H, W]，N为实例数
-    
-        # image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)
-        # boxes = self.dino_predict(image, text)
-        # H, W, _ = image.shape
-        # if len(boxes) < 1:
-        #     boxes = torch.ones((1, 4)) * torch.Tensor([W, H, W, H])
-        # masks = self.seg_any_predict(image, boxes)
-        # masks = masks.squeeze(1)
+        masks = masks.squeeze(1)
         return masks.cpu()
 
 
